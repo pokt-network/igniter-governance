@@ -7,6 +7,7 @@ on:
       - "*/middleman.json"
       - "schemas/**"
       - ".github/scripts/validate-json.py"
+      - ".github/scripts/check-endpoints.py"
       - ".github/workflows/validate-json.yml"
   push:
     branches: [main]
@@ -27,3 +28,17 @@ jobs:
 
       - name: Validate JSON syntax, schema, and formatting
         run: python3 .github/scripts/validate-json.py
+
+  endpoints:
+    name: Check provider endpoints
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch base branch
+        run: git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+
+      - name: Check that new or changed providers are reachable
+        run: python3 .github/scripts/check-endpoints.py "origin/${{ github.base_ref }}"
